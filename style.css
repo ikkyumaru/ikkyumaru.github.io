@@ -494,3 +494,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
   .cal-month{height:600px}
   .legend{display:flex;flex-wrap:wrap;gap:8px 36px;font-size:14px}
 }
+
+/* 絞り込みで隠した項目を確実に非表示にする */
+[hidden]{display:none!important}
