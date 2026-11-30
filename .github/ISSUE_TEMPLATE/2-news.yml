@@ -1,0 +1,44 @@
+name: お知らせ
+description: ホームページの「お知らせ」に載せます
+title: "【お知らせ】"
+body:
+  - type: input
+    id: title
+    attributes:
+      label: タイトル
+      placeholder: "年末年始の営業について"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: 日付
+      description: 例）2026-12-01 または 12/1。空欄なら投稿した日になります
+  - type: dropdown
+    id: category
+    attributes:
+      label: カテゴリ
+      options:
+        - お知らせ
+        - 重要
+        - キャンペーン
+        - ご予約
+        - 料金
+        - 出船情報
+    validations:
+      required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: 本文（任意）
+  - type: input
+    id: link
+    attributes:
+      label: リンク先URL（任意）
+      placeholder: "https://..."
+  - type: checkboxes
+    id: pinned
+    attributes:
+      label: 固定
+      options:
+        - label: 一番上に固定する

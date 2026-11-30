@@ -1,0 +1,45 @@
+name: 釣果報告
+description: 釣果をホームページの「最新釣果」に載せます
+title: "【釣果】"
+body:
+  - type: input
+    id: date
+    attributes:
+      label: 日付
+      description: 例）2026-11-30 または 11/30。空欄なら投稿した日になります
+      placeholder: "11/30"
+  - type: dropdown
+    id: boat
+    attributes:
+      label: 船
+      options:
+        - 1号船
+        - 3号船
+        - 5号船
+        - 渡船
+    validations:
+      required: true
+  - type: input
+    id: method
+    attributes:
+      label: 釣り物・釣り方
+      description: 渡船の場合は磯の名前
+      placeholder: "コマセ五目"
+    validations:
+      required: true
+  - type: textarea
+    id: catch
+    attributes:
+      label: 釣果
+      placeholder: "マダイ2kg前後 計12枚、ワラサ4kg ほか"
+    validations:
+      required: true
+  - type: textarea
+    id: photo
+    attributes:
+      label: 写真
+      description: 下のクリップ（添付）ボタンから写真を1枚選んでください（なくても投稿できます）
+  - type: textarea
+    id: comment
+    attributes:
+      label: ひとこと（任意）

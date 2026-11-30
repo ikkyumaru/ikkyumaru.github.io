@@ -1,0 +1,54 @@
+name: Issueから釣果・お知らせを投稿
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: post-from-issue
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # リポジトリの持ち主が立てたIssueだけを反映（第三者の投稿は無視）
+    if: github.event.issue.user.login == github.repository_owner && (startsWith(github.event.issue.title, '【釣果】') || startsWith(github.event.issue.title, '【お知らせ】'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==11.0.0
+      - name: Issueの内容をデータに追加
+        id: conv
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_CREATED: ${{ github.event.issue.created_at }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/issue_to_post.py
+      - name: 保存して公開
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data assets/uploads
+          git commit -m "Issue #${{ github.event.issue.number }} から投稿を追加" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 完了を知らせてIssueを閉じる
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUMMARY: ${{ steps.conv.outputs.summary }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body "ホームページに反映しました（1〜2分で表示されます）。$SUMMARY"
+          gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }}
+      - name: 失敗したときの連絡
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body "反映できませんでした。入力内容を確認して、もう一度投稿してください。解決しない場合はClaudeに相談してください。"
