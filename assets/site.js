@@ -11,6 +11,17 @@
       if (e.target.closest('a')) { document.body.classList.remove('menu-open'); btn.setAttribute('aria-expanded', 'false'); }
     });
   }
+  // トップ動画：自動再生が止められた端末でも、読み込み後や画面に触れた時に再生を試みる
   var v = document.querySelector('.hero-bg');
-  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+  if (v) {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    var tryPlay = function () { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } };
+    tryPlay();
+    v.addEventListener('canplay', tryPlay);
+    window.addEventListener('load', tryPlay);
+    ['touchstart', 'click', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, tryPlay, { passive: true });
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
+  }
 })();
