@@ -128,9 +128,15 @@
     var srcs = [r.photo].concat(Array.isArray(r.photos) ? r.photos : []).map(img).filter(Boolean).slice(0, 10);
     var src = srcs[0] || '';
     var tags = srcs.map(function (s, i) { return '<img class="report-photo" src="' + esc(s) + '" alt="' + alt + (srcs.length > 1 ? '（' + (i + 1) + '/' + srcs.length + '）' : '') + '" loading="lazy">'; });
-    var photo = srcs.length > 1
-      ? '<div class="report-photos" tabindex="0" aria-label="写真' + srcs.length + '枚（横にスワイプ）">' + tags.join('') + '</div><span class="photo-count">写真' + srcs.length + '枚 ← 横にスワイプ →</span>'
-      : (tags[0] || '');
+    var photo = tags[0] || '';
+    if (srcs.length > 1) {
+      var thumbs = srcs.map(function (s, i) {
+        return '<button type="button" class="g-thumb' + (i ? '' : ' on') + '" data-i="' + i + '" aria-label="写真' + (i + 1) + 'を表示"><img src="' + esc(s) + '" alt="" loading="lazy"></button>';
+      }).join('');
+      photo = '<div class="gallery"><div class="g-view"><div class="report-photos" tabindex="0" aria-label="写真' + srcs.length + '枚">' + tags.join('') + '</div>' +
+        '<button type="button" class="g-nav g-prev" aria-label="前の写真">‹</button><button type="button" class="g-nav g-next" aria-label="次の写真">›</button>' +
+        '<span class="g-count"><b>1</b> / ' + srcs.length + '</span></div><div class="g-thumbs">' + thumbs + '</div></div>';
+    }
     var comment = r.comment ? '<span class="catch comment">' + nl2br(r.comment) + '</span>' : '';
     return '<article class="report' + (src ? ' has-photo' : '') + '" data-boat="' + k + '">' + photo +
       '<div class="report-body"><span class="top"><span class="boat-tag">' + esc(r.boat || '') + '</span><span class="mono meta">' + ymd(r.date) + '</span></span>' +
@@ -180,4 +186,28 @@
       repEls.forEach(function (el) { el.innerHTML = '<p class="empty">釣果を読み込めませんでした。時間をおいて再読み込みしてください。</p>'; });
     });
   }
+
+  // 釣果写真が複数あるときのギャラリー（矢印・サムネイル・スワイプ）
+  function galIndex(strip) { return Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)); }
+  function galGo(g, i) {
+    var strip = g.querySelector('.report-photos'), n = strip.children.length;
+    i = (i + n) % n;
+    strip.scrollTo({ left: i * strip.clientWidth, behavior: 'smooth' });
+    galMark(g, i);
+  }
+  function galMark(g, i) {
+    var b = g.querySelector('.g-count b'); if (b) b.textContent = i + 1;
+    Array.prototype.forEach.call(g.querySelectorAll('.g-thumb'), function (t, k) { t.classList.toggle('on', k === i); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.g-nav, .g-thumb'); if (!t) return;
+    var g = t.closest('.gallery'); if (!g) return;
+    var strip = g.querySelector('.report-photos'), cur = galIndex(strip);
+    if (t.classList.contains('g-thumb')) galGo(g, parseInt(t.getAttribute('data-i'), 10) || 0);
+    else galGo(g, cur + (t.classList.contains('g-next') ? 1 : -1));
+  });
+  document.addEventListener('scroll', function (e) {
+    var el = e.target;
+    if (el && el.classList && el.classList.contains('report-photos')) galMark(el.closest('.gallery'), galIndex(el));
+  }, true);
 })();
