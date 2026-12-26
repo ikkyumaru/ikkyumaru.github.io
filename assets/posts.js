@@ -124,8 +124,13 @@
 
   function reportCard(r, blog) {
     var k = BOATKEY[r.boat] || '';
-    var src = img(r.photo);
-    var photo = src ? '<img class="report-photo" src="' + esc(src) + '" alt="' + esc((r.boat || '') + ' ' + (r.method || '') + 'の釣果') + '" loading="lazy">' : '';
+    var alt = esc((r.boat || '') + ' ' + (r.method || '') + 'の釣果');
+    var srcs = [r.photo].concat(Array.isArray(r.photos) ? r.photos : []).map(img).filter(Boolean).slice(0, 10);
+    var src = srcs[0] || '';
+    var tags = srcs.map(function (s, i) { return '<img class="report-photo" src="' + esc(s) + '" alt="' + alt + (srcs.length > 1 ? '（' + (i + 1) + '/' + srcs.length + '）' : '') + '" loading="lazy">'; });
+    var photo = srcs.length > 1
+      ? '<div class="report-photos" tabindex="0" aria-label="写真' + srcs.length + '枚（横にスワイプ）">' + tags.join('') + '</div><span class="photo-count">写真' + srcs.length + '枚 ← 横にスワイプ →</span>'
+      : (tags[0] || '');
     var comment = r.comment ? '<span class="catch comment">' + nl2br(r.comment) + '</span>' : '';
     return '<article class="report' + (src ? ' has-photo' : '') + '" data-boat="' + k + '">' + photo +
       '<div class="report-body"><span class="top"><span class="boat-tag">' + esc(r.boat || '') + '</span><span class="mono meta">' + ymd(r.date) + '</span></span>' +

@@ -35,6 +35,10 @@ content:
       - name: photo
         label: 写真
         type: image
+      - name: photos
+        label: 追加の写真（任意・複数可）
+        type: image
+        list: true
       - name: comment
         label: ひとこと（任意）
         type: text

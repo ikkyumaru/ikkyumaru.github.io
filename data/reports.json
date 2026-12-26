@@ -4,7 +4,11 @@
     "boat": "5号船",
     "method": "カワハギ釣り",
     "catch": "午前便/乗り合い\n船中：カワハギ30枚(2-13)",
-    "photo": "",
+    "photo": "/assets/uploads/20261226-5gosen-kawahagi-1.jpg",
+    "photos": [
+      "/assets/uploads/20261226-5gosen-kawahagi-2.jpg",
+      "/assets/uploads/20261226-5gosen-kawahagi-3.jpg"
+    ],
     "comment": ""
   },
   {
