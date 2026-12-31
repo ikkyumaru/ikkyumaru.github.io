@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-30",
+    "boat": "1号船",
+    "method": "中深場釣り",
+    "catch": "アカムツ5枚、クロムツなど",
+    "photo": "/assets/uploads/20261230-issue24.jpg",
+    "comment": ""
+  },
+  {
     "date": "2026-12-31",
     "boat": "1号船",
     "method": "五目マダイ釣り",
