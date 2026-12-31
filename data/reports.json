@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-31",
+    "boat": "1号船",
+    "method": "タイ五目釣り",
+    "catch": "マダイ、ハナダイ、キントキ",
+    "photo": "/assets/uploads/20261231-issue25.jpg",
+    "comment": ""
+  },
+  {
     "date": "2026-12-30",
     "boat": "1号船",
     "method": "中深場釣り",
